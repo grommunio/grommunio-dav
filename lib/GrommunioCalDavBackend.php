@@ -568,6 +568,11 @@ class GrommunioCalDavBackend extends AbstractBackend implements SchedulingSuppor
 		}
 		else {
 			$ics = mapi_mapitoical($session, $ab, $mapimessage, []);
+			/* RFC 4791 4.1: no METHOD in object resources */
+			if ($ics) {
+				$ics = preg_replace('/^METHOD:[^\r\n]*\r?\n/m',
+					'', $ics, 1);
+			}
 		}
 		if (!$ics && mapi_last_hresult()) {
 			$err = mapi_last_hresult();
