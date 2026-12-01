@@ -72,7 +72,7 @@ class GrommunioDavBackend {
 				}
 			}
 		}
-		$this->session = mapi_logon_zarafa($this->authUser, $pass, MAPI_SERVER, null, null, 1, $gDavVersion, $userAgent);
+		$this->session = mapi_logon_zarafa($this->authUser, $pass, MAPI_SERVER, '', '', 1, $gDavVersion, $userAgent);
 		if (!$this->session) {
 			$this->logger->info("Auth: ERROR - logon failed for user %s (%s) from IP %s", $this->authUser, $this->user, $_SERVER['REMOTE_ADDR']);
 
