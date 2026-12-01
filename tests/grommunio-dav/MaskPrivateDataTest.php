@@ -23,7 +23,6 @@ class MaskPrivateDataTest extends TestCase {
 		$gDavBackend = $this->getMockBuilder(GrommunioDavBackend::class)->disableOriginalConstructor()->getMock();
 		$backend = new GrommunioCalDavBackend($gDavBackend, $logger);
 		$method = new \ReflectionMethod($backend, 'maskPrivateData');
-		$method->setAccessible(true);
 
 		return $method->invoke($backend, $ics);
 	}
