@@ -97,7 +97,8 @@ class DeleteFolderTest extends TestCase {
 		$backend->method('GetMapiFolder')->willReturn('folder');
 		$backend->method('GetStoreById')->willReturn('store');
 		$logger = $this->getMockBuilder(GLogger::class)->disableOriginalConstructor()->getMock();
-		(fn () => $this->logger = $logger)->call($backend);
+		// the property is private to the backend, not to the mock subclass
+		\Closure::bind(fn () => $this->logger = $logger, $backend, GrommunioDavBackend::class)();
 
 		return $backend;
 	}
