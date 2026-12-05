@@ -1297,7 +1297,9 @@ class GrommunioDavBackend {
 	 * @param null|int    $limit
 	 * @param array       $filters
 	 *
-	 * @return null|array null if the sync token is unknown or the changes cannot be exported
+	 * @return null|array null if the sync token is unknown
+	 *
+	 * @throws DAVException if the changes cannot be exported
 	 */
 	public function Sync($folderId, $syncToken, $fileExtension, $limit = null, $filters = []) {
 		$arr = explode(':', $folderId);
@@ -1310,9 +1312,7 @@ class GrommunioDavBackend {
 		$mark = static::GetSyncMark($folderProps[PR_LOCAL_COMMIT_TIME_MAX] ?? null, time());
 		$exporter = mapi_openproperty($mapifolder, PR_CONTENTS_SYNCHRONIZER, IID_IExchangeExportChanges, 0, 0);
 		if (!$exporter) {
-			$this->logger->error("Unable to get exporter");
-
-			return null;
+			$this->ThrowMapiError(sprintf("Unable to get the exporter of %s", $folderId));
 		}
 
 		$stream = mapi_stream_create();
@@ -1338,11 +1338,15 @@ class GrommunioDavBackend {
 		// the config. If there are more changes than MAX_SYNC_ITEMS the result is marked as truncated, the client
 		// then syncs the rest with the returned token in subsequent requests.
 		$bufferSize = ($limit !== null && $limit > 0) ? $limit : MAX_SYNC_ITEMS;
-		mapi_exportchanges_config($exporter, $stream, SYNC_NORMAL | SYNC_UNICODE, $mapiimporter, $restriction, false, false, $bufferSize);
+		// SYNC_READ_STATE: gromox fails the export of public folders without
+		// it; PHPWrapper ignores read state changes
+		if (!mapi_exportchanges_config($exporter, $stream, SYNC_NORMAL | SYNC_UNICODE | SYNC_READ_STATE, $mapiimporter, $restriction, false, false, $bufferSize)) {
+			$this->ThrowMapiError(sprintf("Unable to configure the exporter for %s", $folderId));
+		}
 		$changesCount = mapi_exportchanges_getchangecount($exporter);
 		$this->logger->debug("Exporter found %d changes, buffer size for mapi_exportchanges_synchronize %d", $changesCount, $bufferSize);
 		$truncated = false;
-		while (is_array(mapi_exportchanges_synchronize($exporter))) {
+		while (is_array($step = mapi_exportchanges_synchronize($exporter))) {
 			if ($changesCount > $bufferSize) {
 				$this->logger->info("There were too many changes to be exported in this request. Total changes %d, exported %d.", $changesCount, $phpwrapper->Total());
 				$truncated = true;
@@ -1350,10 +1354,17 @@ class GrommunioDavBackend {
 				break;
 			}
 		}
+		// an empty change list with a new token would make clients drop
+		// all objects they have
+		if ($step === false) {
+			$this->ThrowMapiError(sprintf("Unable to export the changes of %s", $folderId));
+		}
 		$exportedChanges = $phpwrapper->Total();
 		$this->logger->debug("Exported %d changes, pending %d", $exportedChanges, $changesCount - $exportedChanges);
 
-		mapi_exportchanges_updatestate($exporter, $stream);
+		if (!mapi_exportchanges_updatestate($exporter, $stream)) {
+			$this->ThrowMapiError(sprintf("Unable to get the sync state of %s", $folderId));
+		}
 		mapi_stream_seek($stream, 0, STREAM_SEEK_SET);
 		$state = "";
 		while (true) {
