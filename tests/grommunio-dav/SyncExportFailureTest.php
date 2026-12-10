@@ -17,6 +17,10 @@ use Sabre\DAV\Exception\Forbidden;
 // are recorded in $GLOBALS['syncMapi'], otherwise the real ones
 if (!function_exists(__NAMESPACE__ . '\mapi_getprops')) {
 	function mapi_getprops($obj, $tags) {
+		if (isset($GLOBALS['sharedStoresJson'])) {
+			return $GLOBALS['sharedStoresJson'] === false ? [] : [PR_EC_WEBACCESS_SETTINGS_JSON => $GLOBALS['sharedStoresJson']];
+		}
+
 		return isset($GLOBALS['syncMapi']) ? [] : \mapi_getprops($obj, $tags);
 	}
 }

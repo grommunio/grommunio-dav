@@ -81,9 +81,7 @@ $server->addPlugin($imipPlugin);
 $server->addPlugin(new ICSExportPlugin());
 $server->addPlugin(new Plugin());
 
-// TODO: do we need $caldavPlugin for anything?
-$caldavPlugin = new \Sabre\CalDAV\Plugin();
-$server->addPlugin($caldavPlugin);
+$server->addPlugin(new GrommunioCalDavPlugin($gdavBackend, $gCaldavBackend, new GLogger('cal')));
 
 $server->addPlugin(new \Sabre\DAV\Sync\Plugin());
 

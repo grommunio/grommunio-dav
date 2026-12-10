@@ -909,6 +909,45 @@ class GrommunioDavBackend {
 	}
 
 	/**
+	 * Returns the users whose calendars or tasks the user opened in
+	 * grommunio-web.
+	 *
+	 * @return array
+	 */
+	public function GetSharedStoreUsers() {
+		$store = $this->GetStore($this->GetUser());
+		if (!$store) {
+			return [];
+		}
+		$json = readMapiProp($store, PR_EC_WEBACCESS_SETTINGS_JSON, mapi_getprops($store, [PR_EC_WEBACCESS_SETTINGS_JSON]));
+		$settings = is_string($json) ? json_decode($json, true) : null;
+		$settings = is_array($settings) ? ($settings['settings'] ?? null) : null;
+		if (!is_array($settings)) {
+			return [];
+		}
+		$users = [];
+		// grommunio-web merges the legacy root into the current one
+		foreach (['zarafa', 'grommunio'] as $root) {
+			$stores = $settings[$root]['v1']['contexts']['hierarchy']['shared_stores'] ?? null;
+			foreach (is_array($stores) ? $stores : [] as $hexname => $folders) {
+				$hexname = (string) $hexname;
+				if (!is_array($folders) || !ctype_xdigit($hexname) || strlen($hexname) % 2 != 0) {
+					continue;
+				}
+				foreach ($folders as $folder) {
+					if (is_array($folder) && in_array($folder['folder_type'] ?? null, ['all', 'calendar', 'todo'], true)) {
+						$users[] = strtolower(hex2bin($hexname));
+
+						break;
+					}
+				}
+			}
+		}
+
+		return array_values(array_unique($users));
+	}
+
+	/**
 	 * Returns store from the id.
 	 *
 	 * @param mixed $id
