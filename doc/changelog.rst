@@ -1,3 +1,18 @@
+Unreleased
+==========
+
+Fixes:
+
+* Public calendars were empty in Thunderbird: their changes could not be
+  exported, and the failed export was answered as an empty collection with a
+  new sync token. Failed exports are now reported to the client.
+
+Enhancements:
+
+* Public calendars and calendars of other users opened in grommunio-web are
+  offered as further calendar homes of the user, so clients find them
+  (calendar-home-set)
+
 grommunio-dav 1.9 (2026-10-10)
 ==============================
 
