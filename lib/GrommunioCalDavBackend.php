@@ -458,6 +458,26 @@ class GrommunioCalDavBackend extends AbstractBackend implements SchedulingSuppor
 	}
 
 	/**
+	 * Returns the UID of the event in the calendar data.
+	 *
+	 * @param string $calendarData
+	 *
+	 * @return null|string null for other objects
+	 */
+	public static function GetUidOfEvent($calendarData) {
+		try {
+			$vcalendar = Reader::read($calendarData);
+		}
+		catch (\Throwable $throwable) {
+			return null;
+		}
+		$uid = isset($vcalendar->VEVENT->UID) ? (string) $vcalendar->VEVENT->UID : '';
+		$vcalendar->destroy();
+
+		return $uid === '' ? null : $uid;
+	}
+
+	/**
 	 * Checks an object against the filters of a calendar-query. A matching
 	 * object is kept for getCalendarObject().
 	 *
@@ -635,6 +655,16 @@ class GrommunioCalDavBackend extends AbstractBackend implements SchedulingSuppor
 	public function createCalendarObject($calendarId, $objectUri, $calendarData) {
 		$this->logger->trace("calendarId: %s - objectUri: %s", $calendarId, $objectUri);
 		unset($this->queryObjects[$calendarId]);
+		// objects are named after the UID, another name would add the event once more
+		$uid = static::GetUidOfEvent($calendarData);
+		if ($uid !== null) {
+			$objects = $this->gDavBackend->GetObjects($calendarId, static::FILE_EXTENSION, ['uid' => $uid]);
+			if (!empty($objects)) {
+				$this->logger->debug("UID %s of %s is taken by %s", $uid, $objectUri, $objects[0]['uri']);
+
+				throw new UidConflict($objects[0]['uri']);
+			}
+		}
 		$objectId = $this->gDavBackend->GetObjectIdFromObjectUri($objectUri, static::FILE_EXTENSION);
 		$folder = $this->gDavBackend->GetMapiFolder($calendarId);
 		$mapimessage = $this->gDavBackend->CreateObject($calendarId, $folder, $objectId);
