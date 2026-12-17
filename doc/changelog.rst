@@ -1,17 +1,37 @@
-Unreleased
-==========
+grommunio-dav 1.10 (2026-12-17)
+===============================
 
 Fixes:
 
-* Public calendars were empty in Thunderbird: their changes could not be
-  exported, and the failed export was answered as an empty collection with a
-  new sync token. Failed exports are now reported to the client.
+* Public calendars, task lists, notes and address books were empty in clients
+  that synchronize them with sync-collection, e.g. Thunderbird: their changes
+  could not be exported, and the failed export was answered as an empty
+  collection with a new sync token. Their changes are exported now, and
+  failed exports are reported to the client.
+* Invitations and cancellations of meetings organized in CalDAV clients were
+  sent to each attendee separately with all other attendees removed, so
+  every participant only saw the organizer and themselves. They are now sent
+  once to all attendees.
+* Meetings saved by CalDAV clients did not tell whether they were the
+  organizer's or an attendee's copy. They are now marked as organized or
+  received in grommunio-web and Outlook, an attendee's copy with the
+  owner's response, and a response given there is shown to CalDAV clients.
+  This needs gromox 3.13 or newer.
+* An event uploaded under a new name with the UID of an event already in the
+  calendar was stored a second time; it is now refused with
+  CALDAV:no-uid-conflict naming the existing event
+* Calendar objects carried METHOD:PUBLISH, which RFC 4791 does not allow and
+  strict clients rejected. It is left out now; clients replace a cached
+  object once the item changes next.
 
 Enhancements:
 
-* Public calendars and calendars of other users opened in grommunio-web are
-  offered as further calendar homes of the user, so clients find them
-  (calendar-home-set)
+* Public calendars and the calendars of other users whose store, calendar or
+  tasks are opened in grommunio-web are offered as further calendar homes of
+  the user (calendar-home-set), so clients find them. Entering
+  /dav/calendars/public/ as URL lists the public calendars.
+* Deprecation notices are avoided at every logon with PHP 8.1 and newer, and
+  from sabre/dav with PHP 8.4 and 8.5 (sabre/dav is updated to 4.7)
 
 grommunio-dav 1.9 (2026-10-10)
 ==============================
