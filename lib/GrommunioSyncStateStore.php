@@ -198,11 +198,11 @@ class GrommunioSyncStateStore {
 			mapi_folder_createmessage($folder, MAPI_ASSOCIATED);
 		if (!$message) {
 			$err = mapi_last_hresult();
-			$this->logger->error(
+			error_log(sprintf(
 				"Unable to store sync state: %s (0x%x)",
 				mapi_strerror($err),
 				$err
-			);
+			));
 
 			return;
 		}
@@ -213,11 +213,11 @@ class GrommunioSyncStateStore {
 		mapi_setprops($message, $props);
 		if (!mapi_savechanges($message)) {
 			$err = mapi_last_hresult();
-			$this->logger->error(
+			error_log(sprintf(
 				"Unable to save sync state: %s (0x%x)",
 				mapi_strerror($err),
 				$err
-			);
+			));
 		}
 	}
 
@@ -283,11 +283,11 @@ class GrommunioSyncStateStore {
 		$table = mapi_folder_getcontentstable($folder, MAPI_ASSOCIATED | MAPI_DEFERRED_ERRORS);
 		if (!$table || !mapi_table_restrict($table, [RES_AND, $restriction])) {
 			$err = mapi_last_hresult();
-			$this->logger->error(
+			error_log(sprintf(
 				"Unable to search sync state: %s (0x%x)",
 				mapi_strerror($err),
 				$err
-			);
+			));
 
 			return [];
 		}
@@ -334,11 +334,11 @@ class GrommunioSyncStateStore {
 		$root = $this->store ? mapi_msgstore_openentry($this->store) : false;
 		if (!$root) {
 			$err = mapi_last_hresult();
-			$this->logger->error(
+			error_log(sprintf(
 				"Unable to open the store for the sync state: %s (0x%x)",
 				mapi_strerror($err),
 				$err
-			);
+			));
 
 			return null;
 		}
@@ -364,11 +364,11 @@ class GrommunioSyncStateStore {
 		}
 		if (!$folder) {
 			$err = mapi_last_hresult();
-			$this->logger->error(
+			error_log(sprintf(
 				"Unable to open the sync state folder: %s (0x%x)",
 				mapi_strerror($err),
 				$err
-			);
+			));
 
 			return null;
 		}
