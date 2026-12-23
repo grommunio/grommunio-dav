@@ -221,7 +221,12 @@ class GrommunioDavBackend {
 				if ($err == MAPI_E_NOT_FOUND) {
 					throw new NotFound(sprintf('Folder %s not found', $id));
 				}
-				$this->logger->error("Unable to move folder %s to Deleted Items: %s (0x%x)", $id, mapi_strerror($err), $err);
+				error_log(sprintf(
+					"Unable to move folder %s to Deleted Items: %s (0x%x)",
+					$id,
+					mapi_strerror($err),
+					$err
+				));
 				if ($err == MAPI_E_NO_ACCESS) {
 					throw new Forbidden(sprintf('Unable to delete folder %s', $id));
 				}
@@ -504,7 +509,7 @@ class GrommunioDavBackend {
 			}
 			elseif (!isset($props[$uriTag])) {
 				if ($uri === null) {
-					$this->logger->error("Unable to rename folder %s without its URI", $folderId);
+					error_log(sprintf("Unable to rename folder %s without its URI", $folderId));
 					unset($propsToSet[PR_DISPLAY_NAME]);
 					$failed[] = PR_DISPLAY_NAME;
 				}
@@ -526,7 +531,12 @@ class GrommunioDavBackend {
 
 				return isset($propsToSet[PR_DISPLAY_NAME]) ? array_merge($failed, [PR_DISPLAY_NAME]) : $failed;
 			}
-			$this->logger->error("Unable to change the properties of folder %s: %s (0x%x)", $folderId, mapi_strerror($err), $err);
+			error_log(sprintf(
+				"Unable to change the properties of folder %s: %s (0x%x)",
+				$folderId,
+				mapi_strerror($err),
+				$err
+			));
 
 			return array_merge($failed, array_keys($propsToSet), $propsToDelete);
 		}
@@ -738,7 +748,12 @@ class GrommunioDavBackend {
 	 */
 	public function ThrowMapiError($message) {
 		$err = mapi_last_hresult();
-		$this->logger->error("%s: %s (0x%x)", $message, mapi_strerror($err), $err);
+		error_log(sprintf(
+			"MAPIError: %s: %s (0x%x)",
+			$message,
+			mapi_strerror($err),
+			$err
+		));
 		if ($err == MAPI_E_NO_ACCESS) {
 			throw new Forbidden($message);
 		}
@@ -1109,12 +1124,12 @@ class GrommunioDavBackend {
 			}
 			else {
 				$err = mapi_last_hresult();
-				$this->logger->error(
+				error_log(sprintf(
 					"Table restriction for search keyword \"%s\" failed: %s (0x%x)",
 					$id,
 					mapi_strerror($err),
 					$err
-				);
+				));
 				$rows = [];
 			}
 			if (count($rows) > 1) {

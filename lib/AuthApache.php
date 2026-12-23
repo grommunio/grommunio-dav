@@ -2,7 +2,7 @@
 
 /*
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * SPDX-FileCopyrightText: 2025 grommunio GmbH
+ * SPDX-FileCopyrightText: 2025 - 2026 grommunio GmbH
  *
  * Use this class when the HTTP server is in charge of authentication.
  */
@@ -48,7 +48,12 @@ class AuthApache extends Apache {
 		if (!$result[0]) {
 			return $result;
 		}
-		$this->logger->error("Authentication by the HTTP server (SABRE_AUTH_BACKEND \"apache\") is not supported: a MAPI session cannot be opened without the password of %s, use the basic authentication backend", $result[1]);
+		error_log(sprintf(
+			"Authentication by the HTTP server (SABRE_AUTH_BACKEND \"apache\") " .
+			"is not supported: a MAPI session cannot be opened without the " .
+			"password of %s, use the basic authentication backend",
+			$result[1]
+		));
 
 		throw new NotImplemented('Authentication by the HTTP server is not supported');
 	}

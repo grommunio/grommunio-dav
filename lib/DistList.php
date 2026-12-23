@@ -238,11 +238,11 @@ class DistList {
 		mapi_deleteprops($mapimessage, $delete);
 		if (!mapi_setprops($mapimessage, $props)) {
 			$err = mapi_last_hresult();
-			$this->logger->error(
+			error_log(sprintf(
 				"DistList: unable to set properties: %s (0x%x)",
 				mapi_strerror($err),
 				$err
-			);
+			));
 
 			return false;
 		}

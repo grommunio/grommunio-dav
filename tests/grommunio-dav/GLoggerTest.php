@@ -9,6 +9,7 @@
 
 namespace grommunio\DAV;
 
+use Monolog\Handler\SyslogHandler;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,6 +29,12 @@ class GLoggerTest extends TestCase {
 		restore_error_handler();
 		ob_end_clean();
 		unlink($this->file);
+	}
+
+	public function testDefaultConfigurationUsesSyslog() {
+		GLogger::configure(__DIR__ . '/../../glogger.ini');
+		$logger = new GLogger('test');
+		$this->assertInstanceOf(SyslogHandler::class, $logger->getGPSR3Logger()->getHandlers()[0]);
 	}
 
 	public function testArrayArgumentKeepsPlaceholders() {

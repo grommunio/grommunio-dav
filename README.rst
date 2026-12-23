@@ -79,7 +79,9 @@ Logging
 -------
 
 grommunio DAV uses `monolog <https://seldaek.github.io/monolog/>`_ for logging.
-Adjust `</glogger.ini>`_ to match your needs.
+By default, logs go to syslog with the identifier ``grommunio-dav`` and facility
+``LOG_LOCAL0``. To log to a file instead, uncomment ``file`` in
+`glogger.ini </glogger.ini>`_ and set a path writable by the DAV service.
 
 Usage
 -----

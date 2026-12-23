@@ -3,7 +3,7 @@
 /*
  * SPDX-License-Identifier: AGPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2016 - 2018 Kopano b.v.
- * SPDX-FileCopyrightText: Copyright 2020 - 2024 grommunio GmbH
+ * SPDX-FileCopyrightText: Copyright 2020 - 2026 grommunio GmbH
  *
  * grommunio CalDAV backend class which handles calendar related activities.
  */
@@ -596,15 +596,15 @@ class GrommunioCalDavBackend extends AbstractBackend implements SchedulingSuppor
 		}
 		if (!$ics && mapi_last_hresult()) {
 			$err = mapi_last_hresult();
-			$this->logger->error(
+			error_log(sprintf(
 				"Error generating iCal: %s (0x%x)",
 				mapi_strerror($err),
 				$err
-			);
+			));
 			$ics = null;
 		}
 		elseif (!$ics) {
-			$this->logger->error("Error generating iCal: unknown error");
+			error_log("Error generating iCal: unknown error");
 			$ics = null;
 		}
 
@@ -755,7 +755,7 @@ class GrommunioCalDavBackend extends AbstractBackend implements SchedulingSuppor
 
 		if (!mapi_icaltomapi($session, $store, $ab, $mapimessage, $ics, false)) {
 			if ($this->gDavBackend->IsConversionError($mapimessage)) {
-				$this->logger->error("Unable to convert the calendar data");
+				error_log("Unable to convert the calendar data");
 
 				throw new UnsupportedMediaType('Unable to convert the calendar data');
 			}
@@ -1064,7 +1064,7 @@ class GrommunioCalDavBackend extends AbstractBackend implements SchedulingSuppor
 			$vcalendar = Reader::read($ics);
 		}
 		catch (\Throwable $throwable) {
-			$this->logger->error("Unable to parse private object: %s", $throwable->getMessage());
+			error_log(sprintf("Unable to parse private object: %s", $throwable->getMessage()));
 
 			return null;
 		}

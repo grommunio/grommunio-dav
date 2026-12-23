@@ -3,7 +3,7 @@
 /*
  * SPDX-License-Identifier: AGPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2016 - 2018 Kopano b.v.
- * SPDX-FileCopyrightText: Copyright 2020-2024 grommunio GmbH
+ * SPDX-FileCopyrightText: Copyright 2020 - 2026 grommunio GmbH
  *
  * Sends meeting invitations.
  */
@@ -65,7 +65,7 @@ class GrommunioIMipPlugin extends IMipPlugin {
 		$storeprops = mapi_getprops($store, [PR_IPM_OUTBOX_ENTRYID, PR_IPM_SENTMAIL_ENTRYID]);
 		if (!isset($storeprops[PR_IPM_OUTBOX_ENTRYID]) || !isset($storeprops[PR_IPM_SENTMAIL_ENTRYID])) {
 			/* handle error */
-			$this->logger->error("no outbox found aborting user: %s", $this->gDavBackend->GetUser());
+			error_log(sprintf("no outbox found aborting user: %s", $this->gDavBackend->GetUser()));
 
 			return;
 		}
@@ -89,7 +89,11 @@ class GrommunioIMipPlugin extends IMipPlugin {
 			}
 		}
 		if (count($removeRecipients) == count($recipientRows)) {
-			$this->logger->error("message will have no recipients. List to remove: %s - recipientRows: %s", $removeRecipients, $recipientRows);
+			error_log(sprintf(
+				"message will have no recipients. List to remove: %s - recipientRows: %s",
+				$removeRecipients,
+				$recipientRows
+			));
 
 			return;
 		}

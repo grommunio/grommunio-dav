@@ -12,9 +12,9 @@ namespace grommunio\DAV;
 
 use grommunio\DAV\MonologWrapper as Logger;
 use Monolog\Formatter\LineFormatter;
-use Monolog\Handler\ErrorLogHandler;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
+use Monolog\Handler\SyslogHandler;
 use Monolog\Processor\ProcessIdProcessor;
 use Sabre\HTTP\RequestInterface;
 use Sabre\HTTP\ResponseInterface;
@@ -87,8 +87,7 @@ class GLogger {
 		// Parent logger class
 		static::$parentLogger = new Logger('');
 
-		// Without configuration parameter 'file' all log messages will go to error_log()
-		if (isset($configuration['file'])) {
+		if (isset($configuration['file']) && $configuration['file'] !== '') {
 			if (!is_string($configuration['file'])) {
 				throw new \Exception('GLogger configuration parameter "file" is not a string');
 			}
@@ -96,7 +95,12 @@ class GLogger {
 			$stream = new StreamHandler($configuration['file'], $logLevel);
 		}
 		else {
-			$stream = new ErrorLogHandler(ErrorLogHandler::OPERATING_SYSTEM, $logLevel);
+			$stream = new class($logLevel) extends SyslogHandler {
+				public function __construct($level) {
+					parent::__construct('grommunio-dav', LOG_LOCAL0, $level);
+					$this->logLevels[Logger::TRACE] = LOG_DEBUG;
+				}
+			};
 		}
 
 		// Log messages formatting

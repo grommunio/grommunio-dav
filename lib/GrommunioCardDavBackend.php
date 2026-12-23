@@ -3,7 +3,7 @@
 /*
  * SPDX-License-Identifier: AGPL-3.0-only
  * SPDX-FileCopyrightText: Copyright 2016 - 2018 Kopano b.v.
- * SPDX-FileCopyrightText: Copyright 2020 - 2024 grommunio GmbH
+ * SPDX-FileCopyrightText: Copyright 2020 - 2026 grommunio GmbH
  *
  * grommunio Card DAV backend class which handles contact related activities.
  */
@@ -360,7 +360,7 @@ class GrommunioCardDavBackend extends AbstractBackend implements SyncSupport {
 			}
 			if (!mapi_vcftomapi($session, $store, $mapimessage, $vcf)) {
 				if ($this->gDavBackend->IsConversionError($mapimessage)) {
-					$this->logger->error("Unable to convert the vCard data");
+					error_log("Unable to convert the vCard data");
 
 					throw new UnsupportedMediaType('Unable to convert the vCard data');
 				}
